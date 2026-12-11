@@ -121,13 +121,6 @@ svg text { font-family: var(--sans); }
 @keyframes dash { to { stroke-dashoffset: -7; } }
 
 
-.rank { display: grid; grid-template-columns: 3.5rem 1fr 7rem; gap: .5rem .9rem; align-items: center; font-size: var(--fs-small); }
-.rank .id { color: var(--text-dim); }
-.rank .q { color: var(--text-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rank .q.win::after { content: " <- this one"; color: var(--ink); }
-.rank .sc { display: flex; align-items: center; gap: .45rem; }
-.rank .sc i { display: block; height: .5rem; background: var(--rule); }
-.rank .sc i.ink { background: var(--ink); }
 
 
 
@@ -172,8 +165,7 @@ svg text { font-family: var(--sans); }
   .pipe li { grid-template-columns: 7.5rem 1fr; gap: .8rem; }
   .pipe li:not(:last-child)::after { left: 3.75rem; }
   .bars { grid-template-columns: 5.5rem 1fr; }
-  .rank { grid-template-columns: 3rem 1fr 4.5rem; }
-  .toc { columns: 1; }
+    .toc { columns: 1; }
   .hl { grid-template-columns: 1fr; gap: 1.4rem; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -201,7 +193,6 @@ svg text { font-family: var(--sans); }
   <ol class="toc">
     <li><a href="#a-path">How it works</a></li>
     <li><a href="#a-data">The data</a></li>
-    <li><a href="#a-retr">Finding the right answer</a></li>
     <li><a href="#a-t5">The model</a></li>
     <li><a href="#a-deep">Highlights</a></li>
   </ol>
@@ -213,16 +204,16 @@ svg text { font-family: var(--sans); }
       <ol class="pipe">
         <li><span class="node">you</span><span class="desc">You type a question in the playground and hit enter.</span></li>
         <li><span class="node">flask</span><span class="desc">The Python server gets it.</span></li>
-        <li><span class="node hot">search</span><span class="desc">It looks through my CSV file and picks the answer that matches your question the most.</span></li>
-        <li><span class="node hot">flan-t5</span><span class="desc">That text plus your question goes to the model, and it writes an answer.</span></li>
-        <li><span class="node">you</span><span class="desc">The answer shows up word by word, like it's typing.</span></li>
+        <li><span class="node hot">model_runner</span><span class="desc">The server passes your question to a separate Python process that has the model loaded.</span></li>
+        <li><span class="node hot">flan-t5</span><span class="desc">Your question plus a short instruction goes to the model, and it writes an answer.</span></li>
+        <li><span class="node">you</span><span class="desc">The whole answer comes back and shows up in the playground.</span></li>
       </ol>
     </div>
   </figure>
-  <p>The whole backend is two files. <code>app.py</code> is the Flask server and <code>model.py</code> does the search and runs the model.</p>
+  <p>The whole backend is two files. <code>app.py</code> is the Flask server and <code>model_runner.py</code> loads the model and writes the answers.</p>
 
   <h2 id="a-data">The data</h2>
-  <p>I made a CSV file called <code>medical_qa.csv</code> with 66 questions and answers about diabetes. I wrote them from the NHS diabetes pages. It has three columns, <code>id</code>, <code>question</code> and <code>answer</code>. The answers had little citation numbers like [2, 44] in them, so the code removes those when it loads the file.</p>
+  <p>I made a CSV file called <code>medical_qa.csv</code> with 66 questions and answers about diabetes. I wrote them from the NHS diabetes pages. It has three columns, <code>id</code>, <code>question</code> and <code>answer</code>.</p>
   <figure class="reveal">
     <div class="box">
       <div class="box-title"><span>how many questions per topic</span><span>66 total</span></div>
@@ -238,29 +229,15 @@ svg text { font-family: var(--sans); }
       </div>
     </div>
   </figure>
-  <p>Most of my questions ended up being about the types of diabetes, so it answers those the best.</p>
-
-  <h2 id="a-retr">Finding the right answer</h2>
-  <p>Before the model does anything, the code has to find which of my 66 answers fits your question. I did this in a pretty simple way. It takes the words from your question, throws away boring ones like "what" and "is", and checks which question in the CSV has the most of the same words. Rare words like "causes" count more than words like "diabetes", because "diabetes" is in almost every row anyway.</p>
-  <figure class="reveal">
-    <div class="box">
-      <div class="box-title"><span>you ask: "what causes type 1"</span><span>best matches</span></div>
-      <div class="rank">
-        <span class="id">QA_019</span><span class="q win">What causes Type 1 Diabetes (T1D)?</span><span class="sc"><i class="ink" style="width:100%"></i></span>
-        <span class="id">QA_022</span><span class="q">What causes Type 2 Diabetes (T2D)?</span><span class="sc"><i style="width:73%"></i></span>
-        <span class="id">QA_005</span><span class="q">What is Type 1 Diabetes (T1D)?</span><span class="sc"><i style="width:53%"></i></span>
-      </div>
-    </div>
-  </figure>
-  <p>The top one wins and its answer gets sent to the model along with your question. So the model is not answering from memory, it's kind of rewriting my answer in its own words. I did it like this because when I asked the model stuff without giving it any text, it said some wrong things.</p>
+  <p>Most of my questions ended up being about the types of diabetes.</p>
 
   <h2 id="a-t5">The model</h2>
-  <p>The model is <code>flan-t5-base</code> from Google. It's free on Hugging Face and small enough to run on a normal CPU. It has two parts. The encoder reads the whole prompt first, and then the decoder writes the answer one word at a time.</p>
+  <p>The model is <code>flan-t5-large</code> from Google. It's free on Hugging Face. Before your question I add a short instruction: "You are a knowledgeable medical assistant specializing in diabetes. Please provide a detailed, coherent, and accurate response to the question below." The model has two parts. The encoder reads the whole prompt first, and then the decoder writes the answer one word at a time.</p>
   <figure class="reveal">
     <div class="box">
       <svg class="diagram" viewBox="0 0 560 210" width="100%" role="img" aria-label="Encoder decoder diagram">
         <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--text-dim)"/></marker></defs>
-        <text class="s-dim" x="10" y="20">my answer from the csv + your question</text>
+        <text class="s-dim" x="10" y="20">instruction + your question</text>
         <path class="s-arrow" d="M115 30 V48"/>
         <rect class="s-box" x="10" y="50" width="210" height="100"/>
         <text class="s-strong" x="115" y="96" text-anchor="middle">encoder</text>
@@ -270,45 +247,45 @@ svg text { font-family: var(--sans); }
         <text class="s-strong" x="441" y="96" text-anchor="middle">decoder</text>
         <text class="s-dim" x="441" y="114" text-anchor="middle">writes one word at a time</text>
         <path class="s-arrow" d="M441 152 V170"/>
-        <text class="s-ink" x="441" y="190" text-anchor="middle">"The exact trigger for..."</text>
+        <text class="s-ink" x="441" y="190" text-anchor="middle">"diabetes is a disease that..."</text>
       </svg>
     </div>
   </figure>
-  <p>I made it always pick the most likely next word instead of trying a bunch of options. It's faster that way, and it means the same question always gives the same answer.</p>
+  <p>It uses beam search with 6 beams, so it keeps 6 possible answers going at the same time and picks the best one at the end. It's slower than just taking the most likely word each time, but the answers read better.</p>
 
   <h2 id="a-deep">Highlights</h2>
   <div class="hl">
-    <div><h3>Inverse document frequency (IDF)</h3><p>Rare words count more. Each word is weighted by how many of the 66 rows contain it, so "diabetes", which is in almost every row, gets 0.73 while "hba1c" gets 3.14.</p></div>
-    <div><h3>Retrieval-augmented generation (RAG)</h3><p>The best matching text from my CSV goes to the model together with your question, so it answers from my text instead of from memory.</p></div>
-    <div><h3>Encoder-decoder transformer</h3><p>flan-t5-base, 248M parameters. A 12-layer encoder reads the prompt, and a 12-layer decoder writes the answer.</p></div>
-    <div><h3>Multi-head self-attention</h3><p>Every token looks at every other token and pulls in what matters. 12 heads do this at the same time, each looking for something different.</p></div>
-    <div><h3>Cross-attention</h3><p>At every step the decoder looks back at the encoder's output. This is how it reads my text while writing.</p></div>
+    <div><h3>Encoder-decoder transformer</h3><p>flan-t5-large, about 780M parameters. A 24-layer encoder reads the prompt, and a 24-layer decoder writes the answer.</p></div>
+    <div><h3>Instruction tuning</h3><p>Flan-T5 is T5 trained further on a big mix of tasks written as instructions. That's why a plain instruction in front of the question is enough.</p></div>
+    <div><h3>Multi-head self-attention</h3><p>Every token looks at every other token and pulls in what matters. 16 heads do this at the same time, each looking for something different.</p></div>
+    <div><h3>Cross-attention</h3><p>At every step the decoder looks back at the encoder's output. This is how it reads the question while writing.</p></div>
     <div><h3>Relative position bias</h3><p>Instead of fixed positions, attention gets a small bonus or penalty based on how far apart two tokens are, grouped into 32 buckets.</p></div>
     <div><h3>KV cache</h3><p>Attention keys and values are saved between steps, so each new token only computes itself. The encoder runs once per question.</p></div>
-    <div><h3>Repetition penalty</h3><p>Tokens that already appeared get their score pushed down by 1.15, so it doesn't keep using the same words.</p></div>
-    <div><h3>N-gram blocking</h3><p>Any 3 tokens in a row that already appeared are blocked, which stops it getting stuck in loops.</p></div>
-    <div><h3>Token streaming</h3><p>Generation runs in a background thread and puts each piece of text in a queue. The server sends every piece the moment it's ready, so the answer shows up word by word.</p></div>
+    <div><h3>Beam search</h3><p>6 possible answers are built at the same time, and the one with the best overall score wins.</p></div>
+    <div><h3>Length penalty</h3><p>Set to 1.3, so longer answers score a bit better and it doesn't stop after half a sentence.</p></div>
+    <div><h3>N-gram blocking</h3><p>Any 4 tokens in a row that already appeared are blocked, which stops it getting stuck in loops.</p></div>
+    <div><h3>Inter-process communication</h3><p>The model runs in its own process. The server writes questions to its input and reads the answer back line by line until it sees END_OF_RESPONSE.</p></div>
   </div>
 
   <div class="stack">
   <h3>Languages used</h3>
   <dl class="spec">
-    <dt>Python</dt><dd>Backend, search and running the model</dd>
+    <dt>Python</dt><dd>Backend and running the model</dd>
     <dt>HTML, CSS</dt><dd>The website</dd>
-    <dt>JavaScript</dt><dd>Sending questions and showing the answer as it comes in</dd>
+    <dt>JavaScript</dt><dd>Sending questions and showing the answer</dd>
   </dl>
   <h3>Libraries used</h3>
   <dl class="spec">
     <dt>Flask</dt><dd>The web server and the <code>/ask</code> route</dd>
-    <dt>PyTorch</dt><dd>Runs the model on the CPU</dd>
-    <dt>Transformers</dt><dd>Loads flan-t5 and its tokenizer, and streams the output</dd>
+    <dt>PyTorch</dt><dd>Runs the model</dd>
+    <dt>Transformers</dt><dd>Loads flan-t5 and its tokenizer</dd>
     <dt>SentencePiece</dt><dd>Splits text into tokens for T5</dd>
-    <dt>csv, re, math</dt><dd>Reading the dataset and scoring the search</dd>
-    <dt>threading</dt><dd>Loading the model and generating in the background</dd>
+    <dt>subprocess</dt><dd>Running the model in its own process</dd>
+    <dt>threading, queue</dt><dd>Passing questions and answers between the server and the model</dd>
   </dl>
   <h3>Model and tools</h3>
   <dl class="spec">
-    <dt>Model</dt><dd><code>google/flan-t5-base</code>, 248M parameters</dd>
+    <dt>Model</dt><dd><code>google/flan-t5-large</code>, about 780M parameters</dd>
     <dt>Dataset</dt><dd><code>medical_qa.csv</code>, 66 questions and answers</dd>
     <dt>Hosting</dt><dd>Hugging Face Spaces, free CPU</dd>
     <dt>Container</dt><dd>Docker</dd>
@@ -403,24 +380,11 @@ function setState(text, kind) {
   led.className = "led " + (kind || "");
 }
 
-async function boot() {
+function boot() {
   if (booted) return;
   booted = true;
-  const started = performance.now();
-  for (;;) {
-    let s;
-    try { s = await (await fetch("/status")).json(); }
-    catch { setState("offline"); await new Promise(r => setTimeout(r, 3000)); continue; }
-    if (s.error) { setState("error"); return; }
-    if (s.ready) {
-      setState(s.model, "ok");
-      input.disabled = false;
-      input.focus();
-      return;
-    }
-    setState(`loading ${Math.round((performance.now() - started) / 1000)}s`, "busy");
-    await new Promise(r => setTimeout(r, 1000));
-  }
+  setState("google/flan-t5-large", "ok");
+  input.disabled = false;
 }
 
 async function ask(q) {
@@ -433,14 +397,10 @@ async function ask(q) {
   const out = line("", "out live", block);
   try {
     const res = await fetch("/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query: q }) });
-    if (!res.ok) throw new Error(res.status);
-    const reader = res.body.getReader(), dec = new TextDecoder();
-    for (;;) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      out.textContent += dec.decode(value, { stream: true });
-      screen.scrollTop = screen.scrollHeight;
-    }
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || res.status);
+    out.textContent = data.response;
+    screen.scrollTop = screen.scrollHeight;
     setState(state.dataset.model, "ok");
   } catch (e) {
     setState(`error ${e.message}`);
