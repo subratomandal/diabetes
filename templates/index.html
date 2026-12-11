@@ -71,12 +71,14 @@ figure { margin: 1rem 0 1.1rem; }
   margin: -.2rem 0 .7rem; display: flex; justify-content: space-between;
 }
 
-.spec.wide { grid-template-columns: 11.5rem 1fr; }
-.stack { margin-top: 1.5rem; }
-.sep { grid-column: 1 / -1; height: 4px; margin: .7rem 0; }
-.stack h3 { margin-top: .5rem; }
+.hl { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem 2.25rem; margin-top: 1rem; }
+.hl h3 { margin: 0 0 .3rem; }
+.hl p { margin: 0; line-height: 1.65; }
+.stack { margin-top: 2.75rem; }
+.stack h3 { margin: 1.75rem 0 .5rem; }
+.stack h3:first-child { margin-top: 0; }
 h3 { font: 600 var(--fs-body)/1.6 var(--sans); color: var(--text-strong); margin: 1.1rem 0 .35rem; }
-.spec { display: grid; grid-template-columns: 9rem 1fr; gap: .3rem 1rem; margin: 0; }
+.spec { display: grid; grid-template-columns: 9rem 1fr; gap: .4rem 1rem; margin: 0; }
 .spec dt { color: var(--text-strong); font-weight: 400; }
 .spec dd { margin: 0; }
 .toc { line-height: 1.75; margin: 1.1rem 0 0; padding: 0; list-style: none; columns: 2; }
@@ -172,6 +174,7 @@ svg text { font-family: var(--sans); }
   .bars { grid-template-columns: 5.5rem 1fr; }
   .rank { grid-template-columns: 3rem 1fr 4.5rem; }
   .toc { columns: 1; }
+  .hl { grid-template-columns: 1fr; gap: 1.4rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -274,49 +277,35 @@ svg text { font-family: var(--sans); }
   <p>I made it always pick the most likely next word instead of trying a bunch of options. It's faster that way, and it means the same question always gives the same answer.</p>
 
   <h2 id="a-deep">Highlights</h2>
-  <dl class="spec wide">
-    <dt>Inverse document frequency (IDF)</dt><dd>Every word gets a weight based on how many of the 66 rows contain it: log(1 + 66 / rows with that word). Rare words weigh more. "diabetes" is in almost every row so it's only 0.73, "causes" is 2.12, "hba1c" is 3.14.</dd>
-    <div class="sep"></div>
-    <dt>Retrieval-augmented generation (RAG)</dt><dd>The picked text and your question go to the model together, so it writes from my text instead of from memory.</dd>
-    <div class="sep"></div>
-    <dt>Encoder-decoder transformer</dt><dd>flan-t5-base, 248M parameters. The encoder (12 layers) reads the prompt, and the decoder (12 layers) writes the answer. This is also called a sequence-to-sequence (seq2seq) model.</dd>
-    <div class="sep"></div>
-    <dt>Multi-head self-attention</dt><dd>Each token looks at the other tokens and mixes in information from them. There are 12 heads, each 64 wide, so they look for different things at the same time.</dd>
-    <div class="sep"></div>
-    <dt>Cross-attention</dt><dd>Each step, the decoder looks at the encoder's output. This is how it reads my text while writing.</dd>
-    <div class="sep"></div>
-    <dt>Relative position bias</dt><dd>T5 doesn't store "this is token 5". Attention gets a small bonus or penalty based on how far apart two tokens are, grouped into 32 distance buckets.</dd>
-    <div class="sep"></div>
-    <dt>KV cache</dt><dd>The keys and values from attention are saved between steps, so each new token doesn't recompute the whole answer so far. The encoder only runs once per question.</dd>
-    <div class="sep"></div>
-    <dt>Repetition penalty</dt><dd>Tokens that already appeared get their score pushed down by 1.15, so it doesn't keep saying the same words.</dd>
-    <div class="sep"></div>
-    <dt>N-gram blocking</dt><dd>Any 3 tokens in a row that already appeared can't appear again, which stops it getting stuck in loops.</dd>
-    <div class="sep"></div>
-    <dt>Token streaming</dt><dd>Generation runs in a background thread and pushes each piece of text into a queue as soon as it's ready. This is the producer-consumer pattern. The server reads from the queue and sends each piece right away.</dd>
-  </dl>
+  <div class="hl">
+    <div><h3>Inverse document frequency (IDF)</h3><p>Rare words count more. Each word is weighted by how many of the 66 rows contain it, so "diabetes", which is in almost every row, gets 0.73 while "hba1c" gets 3.14.</p></div>
+    <div><h3>Retrieval-augmented generation (RAG)</h3><p>The best matching text from my CSV goes to the model together with your question, so it answers from my text instead of from memory.</p></div>
+    <div><h3>Encoder-decoder transformer</h3><p>flan-t5-base, 248M parameters. A 12-layer encoder reads the prompt, and a 12-layer decoder writes the answer.</p></div>
+    <div><h3>Multi-head self-attention</h3><p>Every token looks at every other token and pulls in what matters. 12 heads do this at the same time, each looking for something different.</p></div>
+    <div><h3>Cross-attention</h3><p>At every step the decoder looks back at the encoder's output. This is how it reads my text while writing.</p></div>
+    <div><h3>Relative position bias</h3><p>Instead of fixed positions, attention gets a small bonus or penalty based on how far apart two tokens are, grouped into 32 buckets.</p></div>
+    <div><h3>KV cache</h3><p>Attention keys and values are saved between steps, so each new token only computes itself. The encoder runs once per question.</p></div>
+    <div><h3>Repetition penalty</h3><p>Tokens that already appeared get their score pushed down by 1.15, so it doesn't keep using the same words.</p></div>
+    <div><h3>N-gram blocking</h3><p>Any 3 tokens in a row that already appeared are blocked, which stops it getting stuck in loops.</p></div>
+    <div><h3>Token streaming</h3><p>Generation runs in a background thread and puts each piece of text in a queue. The server sends every piece the moment it's ready, so the answer shows up word by word.</p></div>
+  </div>
 
   <div class="stack">
-  <div class="sep"></div>
   <h3>Languages used</h3>
   <dl class="spec">
-    <dt>Python</dt><dd>backend, search and running the model</dd>
-    <dt>HTML, CSS</dt><dd>the website</dd>
-    <dt>JavaScript</dt><dd>sending questions and showing the answer as it comes in</dd>
+    <dt>Python</dt><dd>Backend, search and running the model</dd>
+    <dt>HTML, CSS</dt><dd>The website</dd>
+    <dt>JavaScript</dt><dd>Sending questions and showing the answer as it comes in</dd>
   </dl>
-
-  <div class="sep"></div>
   <h3>Libraries used</h3>
   <dl class="spec">
-    <dt>Flask</dt><dd>the web server and the <code>/ask</code> route</dd>
-    <dt>PyTorch</dt><dd>runs the model on the CPU</dd>
-    <dt>Transformers</dt><dd>loads flan-t5 and its tokenizer, and streams the output</dd>
-    <dt>SentencePiece</dt><dd>splits text into tokens for T5</dd>
-    <dt>csv, re, math</dt><dd>reading and cleaning the dataset, scoring the search (Python standard library)</dd>
-    <dt>threading</dt><dd>loading the model and generating in the background (Python standard library)</dd>
+    <dt>Flask</dt><dd>The web server and the <code>/ask</code> route</dd>
+    <dt>PyTorch</dt><dd>Runs the model on the CPU</dd>
+    <dt>Transformers</dt><dd>Loads flan-t5 and its tokenizer, and streams the output</dd>
+    <dt>SentencePiece</dt><dd>Splits text into tokens for T5</dd>
+    <dt>csv, re, math</dt><dd>Reading the dataset and scoring the search</dd>
+    <dt>threading</dt><dd>Loading the model and generating in the background</dd>
   </dl>
-
-  <div class="sep"></div>
   <h3>Model and tools</h3>
   <dl class="spec">
     <dt>Model</dt><dd><code>google/flan-t5-base</code>, 248M parameters</dd>
