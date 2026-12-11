@@ -1,1850 +1,486 @@
-<!-- v 2.0 -->
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DiabetesGPT - Your Diabetes Assistant</title>
-    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg-primary: #09090b;
-            --bg-secondary: #0c0c0e;
-            --bg-card: #111113;
-            --bg-elevated: #18181b;
-            --border: #27272a;
-            --border-hover: #3f3f46;
-            --text-primary: #fafafa;
-            --text-secondary: #a1a1aa;
-            --text-muted: #71717a;
-            --accent: #8b5cf6;
-            --accent-hover: #a78bfa;
-            --accent-muted: rgba(139, 92, 246, 0.15);
-            --success: #22c55e;
-            --error: #ef4444;
-            --ring: rgba(139, 92, 246, 0.4);
-            --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.3), 0 1px 2px -1px rgb(0 0 0 / 0.3);
-            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.3), 0 4px 6px -4px rgb(0 0 0 / 0.3);
-            --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
-            --transition-normal: 200ms cubic-bezier(0.4, 0, 0.2, 1);
-            --transition-slow: 300ms cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        [data-theme="light"] {
-            --bg-primary: #ffffff;
-            --bg-secondary: #fafafa;
-            --bg-card: #ffffff;
-            --bg-elevated: #f4f4f5;
-            --border: #e4e4e7;
-            --border-hover: #d4d4d8;
-            --text-primary: #09090b;
-            --text-secondary: #52525b;
-            --text-muted: #a1a1aa;
-            --accent: #7c3aed;
-            --accent-hover: #6d28d9;
-            --accent-muted: rgba(124, 58, 237, 0.1);
-            --ring: rgba(124, 58, 237, 0.3);
-            --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
-            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        html {
-            scroll-behavior: smooth;
-        }
-
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background-color: var(--bg-primary);
-            color: var(--text-primary);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            line-height: 1.6;
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-            transition: background-color var(--transition-normal), color var(--transition-normal);
-        }
-
-
-        header {
-            background-color: var(--bg-secondary);
-            border-bottom: 1px solid var(--border);
-            padding: 0;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            transition: background-color var(--transition-normal), border-color var(--transition-normal);
-        }
-
-        .header-container {
-            position: relative;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            height: 56px;
-            padding: 0;
-        }
-
-        .logo-section {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            height: 100%;
-            padding-left: 1rem;
-        }
-
-        .logo-img {
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-
-            image-rendering: -webkit-optimize-contrast;
-            image-rendering: smooth;
-            -webkit-backface-visibility: hidden;
-            backface-visibility: hidden;
-            transform: translateZ(0);
-            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.05);
-        }
-
-        .logo-img.logo-dark {
-            display: block;
-        }
-
-        .logo-img.logo-light {
-            display: none;
-        }
-
-        [data-theme="light"] .logo-img.logo-dark {
-            display: none;
-        }
-
-        [data-theme="light"] .logo-img.logo-light {
-            display: block;
-        }
-
-        .header-center {
-            position: absolute;
-            left: 50%;
-            transform: translateX(-50%);
-            display: flex;
-            align-items: center;
-            height: 100%;
-        }
-
-        .header-right {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            height: 100%;
-            padding-right: 1rem;
-        }
-
-
-        .tab-nav {
-            display: flex;
-            gap: 0.25rem;
-            background: var(--bg-elevated);
-            padding: 0.25rem;
-            border-radius: 0.5rem;
-            border: 1px solid var(--border);
-            transition: background-color var(--transition-normal), border-color var(--transition-normal);
-        }
-
-        .tab-button {
-            padding: 0.5rem 1rem;
-            cursor: pointer;
-            background: transparent;
-            border: none;
-            border-radius: 0.375rem;
-            color: var(--text-secondary);
-            font-size: 0.875rem;
-            font-weight: 500;
-            font-family: inherit;
-            transition: color var(--transition-fast), background var(--transition-fast);
-            white-space: nowrap;
-        }
-
-        .tab-button:hover {
-            color: var(--text-primary);
-            background: var(--bg-card);
-        }
-
-        .tab-button.active {
-            color: var(--text-primary);
-            background: var(--bg-card);
-            box-shadow: var(--shadow);
-        }
-
-
-        .theme-toggle {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 2.25rem;
-            height: 2.25rem;
-            border-radius: 0.5rem;
-            border: 1px solid var(--border);
-            background: var(--bg-elevated);
-            color: var(--text-secondary);
-            cursor: pointer;
-            transition: color var(--transition-fast), background var(--transition-fast), border-color var(--transition-fast);
-        }
-
-        .theme-toggle:hover {
-            background: var(--bg-card);
-            color: var(--text-primary);
-            border-color: var(--border-hover);
-        }
-
-        .theme-toggle svg {
-            width: 1.125rem;
-            height: 1.125rem;
-        }
-
-        .theme-toggle .sun-icon {
-            display: none;
-        }
-
-        .theme-toggle .moon-icon {
-            display: block;
-        }
-
-        [data-theme="light"] .theme-toggle .sun-icon {
-            display: block;
-        }
-
-        [data-theme="light"] .theme-toggle .moon-icon {
-            display: none;
-        }
-
-
-        main {
-            flex: 1;
-            padding: 2rem 1.5rem;
-            max-width: 1200px;
-            margin: 0 auto;
-            width: 100%;
-        }
-
-
-        .tab-content {
-            display: none;
-            animation: fadeIn var(--transition-slow) ease-out;
-        }
-
-        .tab-content.active {
-            display: block;
-        }
-
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(8px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-
-        .hero {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: flex-start;
-            text-align: center;
-            padding: 6rem 1rem 2rem;
-            max-width: 800px;
-            margin: 0 auto;
-            min-height: calc(100vh - 56px);
-        }
-
-        .hero-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.5rem 1rem;
-            background: var(--accent-muted);
-            border: 1px solid var(--accent);
-            border-radius: 9999px;
-            font-size: 0.875rem;
-            font-weight: 600;
-            color: var(--accent);
-            margin-bottom: 2rem;
-            transition: background var(--transition-fast), color var(--transition-fast);
-        }
-
-        .hero-badge:hover {
-            background: var(--accent);
-            color: white;
-        }
-
-        .hero h1 {
-            font-size: clamp(2.5rem, 6vw, 4rem);
-            font-weight: 700;
-            letter-spacing: -0.035em;
-            line-height: 1.1;
-            margin-bottom: 1.75rem;
-            transition: color var(--transition-normal);
-        }
-
-        .hero h1 .gradient-text {
-            background: linear-gradient(135deg, var(--accent), var(--accent-hover), #c084fc);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .hero p {
-            font-size: 1.0625rem;
-            color: var(--text-secondary);
-            max-width: 600px;
-            margin-bottom: 2.5rem;
-            line-height: 1.65;
-            transition: color var(--transition-normal);
-        }
-
-
-        .btn-group {
-            display: flex;
-            gap: 0.75rem;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
-            padding: 0.8125rem 1.625rem;
-            border-radius: 0.5rem;
-            font-size: 1rem;
-            font-weight: 600;
-            font-family: inherit;
-            cursor: pointer;
-            transition: background var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
-            text-decoration: none;
-            border: none;
-        }
-
-        .btn-primary {
-            background: var(--accent);
-            color: white;
-        }
-
-        .btn-primary:hover {
-            background: var(--accent-hover);
-            box-shadow: 0 4px 12px var(--ring);
-        }
-
-        .btn-secondary {
-            background: var(--bg-elevated);
-            color: var(--text-primary);
-            border: 1px solid var(--border);
-        }
-
-        .btn-secondary:hover {
-            background: var(--bg-card);
-            border-color: var(--border-hover);
-        }
-
-        .btn svg {
-            width: 1rem;
-            height: 1rem;
-        }
-
-
-        .section {
-            margin: 5rem 0;
-        }
-
-        .section-header {
-            text-align: center;
-            margin-bottom: 3rem;
-        }
-
-        .section-title {
-            font-size: 1.875rem;
-            font-weight: 700;
-            letter-spacing: -0.025em;
-            margin-bottom: 0.75rem;
-            transition: color var(--transition-normal);
-        }
-
-        .section-subtitle {
-            color: var(--text-secondary);
-            font-size: 1rem;
-            max-width: 500px;
-            margin: 0 auto;
-            transition: color var(--transition-normal);
-        }
-
-
-        .cards-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 1.25rem;
-        }
-
-        .card {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 0.75rem;
-            padding: 1.5rem;
-            transition: border-color var(--transition-normal), box-shadow var(--transition-normal);
-        }
-
-        .card:hover {
-            border-color: var(--border-hover);
-            box-shadow: var(--shadow-lg);
-        }
-
-        .card-icon {
-            width: 2.75rem;
-            height: 2.75rem;
-            background: var(--accent-muted);
-            border-radius: 0.5rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 1rem;
-            transition: background var(--transition-fast);
-        }
-
-        .card:hover .card-icon {
-            background: var(--accent);
-        }
-
-        .card-icon svg {
-            width: 1.25rem;
-            height: 1.25rem;
-            stroke: var(--accent);
-            transition: stroke var(--transition-fast);
-        }
-
-        .card:hover .card-icon svg {
-            stroke: white;
-        }
-
-        .card-title {
-            font-size: 1.125rem;
-            font-weight: 600;
-            margin-bottom: 0.5rem;
-            transition: color var(--transition-normal);
-        }
-
-        .card-content {
-            color: var(--text-secondary);
-            font-size: 0.875rem;
-            line-height: 1.6;
-            transition: color var(--transition-normal);
-        }
-
-
-        .steps-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 2rem;
-        }
-
-        .step {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            position: relative;
-        }
-
-        .step-number {
-            width: 3rem;
-            height: 3rem;
-            background: linear-gradient(135deg, var(--accent), var(--accent-hover));
-            color: white;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.25rem;
-            font-weight: 700;
-            margin-bottom: 1rem;
-            box-shadow: 0 0 0 4px var(--accent-muted);
-        }
-
-        .step-title {
-            font-size: 1rem;
-            font-weight: 600;
-            margin-bottom: 0.5rem;
-            transition: color var(--transition-normal);
-        }
-
-        .step-description {
-            color: var(--text-secondary);
-            font-size: 0.875rem;
-            transition: color var(--transition-normal);
-        }
-
-
-        .testimonials-container {
-            display: flex;
-            gap: 1.25rem;
-            overflow-x: auto;
-            padding: 0.5rem;
-            margin: -0.5rem;
-            scroll-snap-type: x mandatory;
-            scrollbar-width: none;
-            -ms-overflow-style: none;
-        }
-
-        .testimonials-container::-webkit-scrollbar {
-            display: none;
-        }
-
-        .testimonial-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 0.75rem;
-            padding: 1.5rem;
-            min-width: 320px;
-            flex: 0 0 auto;
-            scroll-snap-align: start;
-            transition: border-color var(--transition-normal);
-        }
-
-        .testimonial-card:hover {
-            border-color: var(--border-hover);
-        }
-
-        .testimonial-quote {
-            font-size: 0.9375rem;
-            line-height: 1.7;
-            margin-bottom: 1.25rem;
-            color: var(--text-primary);
-            transition: color var(--transition-normal);
-        }
-
-        .testimonial-author {
-            font-size: 0.875rem;
-            font-weight: 600;
-            color: var(--accent);
-        }
-
-
-        .cta-section {
-            background: linear-gradient(135deg, var(--bg-card), var(--bg-elevated));
-            border: 1px solid var(--border);
-            border-radius: 1rem;
-            padding: 3rem 2rem;
-            text-align: center;
-            margin: 4rem 0;
-            transition: all var(--transition-normal);
-        }
-
-        .cta-section h2 {
-            font-size: 1.75rem;
-            font-weight: 700;
-            letter-spacing: -0.025em;
-            margin-bottom: 1rem;
-            transition: color var(--transition-normal);
-        }
-
-        .cta-section p {
-            color: var(--text-secondary);
-            margin-bottom: 1.5rem;
-            max-width: 500px;
-            margin-left: auto;
-            margin-right: auto;
-            transition: color var(--transition-normal);
-        }
-
-
-        .chat-container {
-            display: flex;
-            flex-direction: column;
-            height: calc(100vh - 220px);
-            min-height: 300px;
-            max-height: calc(100vh - 220px);
-            border-radius: 0.75rem;
-            overflow: hidden;
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            transition: all var(--transition-normal);
-            position: relative;
-        }
-
-        .messages {
-            flex: 1 1 0;
-            min-height: 0;
-            overflow-y: auto;
-            overflow-x: hidden;
-            padding: 1.5rem;
-            display: flex;
-            flex-direction: column;
-            gap: 0.875rem;
-            scrollbar-width: none;
-            -ms-overflow-style: none;
-        }
-
-        .messages::-webkit-scrollbar {
-            display: none;
-        }
-
-        .message {
-            max-width: 80%;
-            padding: 0.75rem 1rem;
-            border-radius: 1rem;
-            font-size: 0.8125rem;
-            line-height: 1.6;
-            animation: messageSlide var(--transition-normal) ease-out;
-            overflow: visible;
-            word-wrap: break-word;
-            height: auto;
-        }
-
-        @keyframes messageSlide {
-            from {
-                opacity: 0;
-                transform: translateY(8px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .user-message {
-            align-self: flex-end;
-            background: var(--accent);
-            color: white;
-            border-bottom-right-radius: 0.25rem;
-        }
-
-        .bot-message {
-            align-self: flex-start;
-            background: var(--bg-elevated);
-            border: 1px solid var(--border);
-            border-bottom-left-radius: 0.25rem;
-            transition: background-color var(--transition-normal), border-color var(--transition-normal);
-        }
-
-
-        .thinking {
-            display: flex;
-            gap: 0.25rem;
-            padding: 0.5rem 0.75rem;
-            align-self: flex-start;
-            background: var(--bg-elevated);
-            border: 1px solid var(--border);
-            border-radius: 0.75rem;
-            border-bottom-left-radius: 0.25rem;
-        }
-
-        .thinking span {
-            width: 0.3rem;
-            height: 0.3rem;
-            background: var(--accent);
-            border-radius: 50%;
-            animation: wave 1.2s ease-in-out infinite;
-        }
-
-        .thinking span:nth-child(1) {
-            animation-delay: 0s;
-        }
-
-        .thinking span:nth-child(2) {
-            animation-delay: 0.15s;
-        }
-
-        .thinking span:nth-child(3) {
-            animation-delay: 0.3s;
-        }
-
-        @keyframes wave {
-
-            0%,
-            60%,
-            100% {
-                opacity: 0.3;
-                transform: translateY(0);
-            }
-
-            30% {
-                opacity: 1;
-                transform: translateY(-4px);
-            }
-        }
-
-
-        .input-container {
-            display: flex;
-            gap: 0.75rem;
-            padding: 1rem;
-            background: var(--bg-secondary);
-            border-top: 1px solid var(--border);
-            transition: background-color var(--transition-normal), border-color var(--transition-normal);
-        }
-
-        .message-input {
-            flex: 1;
-            padding: 0 1rem;
-            border: 1px solid var(--border);
-            border-radius: 0.5rem;
-            background: var(--bg-card);
-            color: var(--text-primary);
-            font-size: 0.8125rem;
-            font-family: inherit;
-            resize: none;
-            height: 40px;
-            line-height: 38px;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
-        }
-
-        .message-input:focus {
-            outline: none;
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px var(--ring);
-        }
-
-        .message-input::placeholder {
-            color: var(--text-muted);
-        }
-
-        .send-btn {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 40px;
-            height: 40px;
-            border-radius: 0.5rem;
-            background: var(--accent);
-            color: white;
-            border: none;
-            cursor: pointer;
-            flex-shrink: 0;
-            transition: background var(--transition-fast);
-        }
-
-        .send-btn:hover {
-            background: var(--accent-hover);
-        }
-
-        .send-btn svg {
-            width: 1.125rem;
-            height: 1.125rem;
-        }
-
-
-        .about-header {
-            text-align: center;
-            margin-bottom: 3rem;
-            padding-top: 2rem;
-        }
-
-        .about-header h1 {
-            font-size: 2.25rem;
-            font-weight: 700;
-            letter-spacing: -0.025em;
-            margin-bottom: 0.75rem;
-            transition: color var(--transition-normal);
-        }
-
-        .about-header p {
-            color: var(--text-secondary);
-            max-width: 600px;
-            margin: 0 auto;
-            transition: color var(--transition-normal);
-        }
-
-        .about-section {
-            margin-bottom: 3rem;
-        }
-
-        .about-section-title {
-            font-size: 1.5rem;
-            font-weight: 600;
-            margin-bottom: 1rem;
-            padding-bottom: 0.75rem;
-            border-bottom: 2px solid var(--accent);
-            display: inline-block;
-            transition: color var(--transition-normal);
-        }
-
-        .about-section p {
-            color: var(--text-secondary);
-            line-height: 1.8;
-            margin-bottom: 1rem;
-            transition: color var(--transition-normal);
-        }
-
-
-        .team-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 1.25rem;
-            margin-top: 1.5rem;
-        }
-
-        .team-member {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 0.75rem;
-            padding: 1.5rem;
-            text-align: center;
-            transition: border-color var(--transition-normal);
-        }
-
-        .team-member:hover {
-            border-color: var(--border-hover);
-        }
-
-        .team-photo {
-            width: 5rem;
-            height: 5rem;
-            border-radius: 50%;
-            background: var(--accent-muted);
-            margin: 0 auto 1rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: background var(--transition-fast);
-        }
-
-        .team-member:hover .team-photo {
-            background: var(--accent);
-        }
-
-        .team-photo svg {
-            width: 2.5rem;
-            height: 2.5rem;
-            stroke: var(--accent);
-            transition: stroke var(--transition-fast);
-        }
-
-        .team-member:hover .team-photo svg {
-            stroke: white;
-        }
-
-        .team-name {
-            font-size: 1.125rem;
-            font-weight: 600;
-            margin-bottom: 0.25rem;
-            transition: color var(--transition-normal);
-        }
-
-        .team-role {
-            color: var(--accent);
-            font-size: 0.875rem;
-            font-weight: 500;
-            margin-bottom: 0.75rem;
-        }
-
-        .team-bio {
-            color: var(--text-secondary);
-            font-size: 0.875rem;
-            line-height: 1.6;
-            transition: color var(--transition-normal);
-        }
-
-
-        .values-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 1rem;
-            margin-top: 1.5rem;
-        }
-
-        .value-item {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 0.75rem;
-            padding: 1.25rem;
-            transition: border-color var(--transition-normal);
-        }
-
-        .value-item:hover {
-            border-color: var(--accent);
-        }
-
-        .value-item strong {
-            color: var(--accent);
-            font-weight: 600;
-        }
-
-        .value-item p {
-            color: var(--text-secondary);
-            font-size: 0.875rem;
-            margin-top: 0.5rem;
-            margin-bottom: 0 !important;
-        }
-
-
-        footer {
-            text-align: center;
-            padding: 1.5rem;
-            background: var(--bg-secondary);
-            border-top: 1px solid var(--border);
-            margin-top: auto;
-            transition: background-color var(--transition-normal), border-color var(--transition-normal);
-        }
-
-        .made-with {
-            display: inline-block;
-            color: var(--text-secondary);
-            text-decoration: none;
-            font-size: 0.875rem;
-            margin-bottom: 0.5rem;
-            transition: color var(--transition-fast);
-        }
-
-        .made-with:hover {
-            color: var(--accent);
-        }
-
-        .disclaimer {
-            color: var(--text-muted);
-            font-size: 0.7rem;
-            max-width: 500px;
-            margin: 0 auto;
-        }
-
-
-        @media (max-width: 768px) {
-            .header-container {
-                height: 48px;
-                flex-wrap: nowrap;
-                padding: 0 0.75rem;
-            }
-
-            .logo-section {
-                padding-left: 0;
-            }
-
-            .logo-img {
-                width: 28px;
-                height: 28px;
-            }
-
-            .header-center {
-                position: static;
-                transform: none;
-                flex: 1;
-                justify-content: center;
-                height: 100%;
-            }
-
-            .header-right {
-                padding-right: 0;
-            }
-
-            .tab-nav {
-                padding: 0.125rem;
-            }
-
-            .tab-button {
-                padding: 0.375rem 0.5rem;
-                font-size: 0.75rem;
-            }
-
-            .theme-toggle {
-                width: 1.875rem;
-                height: 1.875rem;
-            }
-
-            .theme-toggle svg {
-                width: 0.875rem;
-                height: 0.875rem;
-            }
-
-            main {
-                padding: 1rem;
-            }
-
-            .hero {
-                padding: 1.5rem 0.5rem;
-                min-height: calc(100vh - 120px);
-            }
-
-            .hero-badge {
-                padding: 0.3rem 0.6rem;
-                font-size: 0.7rem;
-                margin-bottom: 0.75rem;
-            }
-
-            .hero h1 {
-                font-size: 1.375rem;
-                margin-bottom: 0.5rem;
-            }
-
-            .hero p {
-                font-size: 0.8125rem;
-                margin-bottom: 1.25rem;
-                line-height: 1.5;
-            }
-
-            .btn {
-                padding: 0.625rem 1rem;
-                font-size: 0.8125rem;
-            }
-
-            .section {
-                margin: 2.5rem 0;
-            }
-
-            .section-title {
-                font-size: 1.375rem;
-            }
-
-            .section-subtitle {
-                font-size: 0.875rem;
-            }
-
-            .cards-grid,
-            .steps-grid,
-            .team-grid,
-            .values-grid {
-                grid-template-columns: 1fr;
-                gap: 1rem;
-            }
-
-            .card {
-                padding: 1.25rem;
-            }
-
-            .btn-group {
-                flex-direction: column;
-                width: 100%;
-                gap: 0.5rem;
-            }
-
-            .btn {
-                width: 100%;
-            }
-
-            .chat-container {
-                height: calc(100vh - 100px);
-                min-height: 300px;
-                max-height: calc(100vh - 100px);
-                border-radius: 0.5rem;
-            }
-
-            .testimonial-card {
-                min-width: 260px;
-                padding: 1.25rem;
-            }
-
-            .cta-section {
-                padding: 1.5rem 1rem;
-                margin: 2rem 0;
-            }
-
-            .cta-section h2 {
-                font-size: 1.25rem;
-            }
-
-            .cta-section p {
-                font-size: 0.875rem;
-            }
-
-            .about-header {
-                padding-top: 1rem;
-            }
-
-            .about-header h1 {
-                font-size: 1.5rem;
-            }
-
-            .about-header p {
-                font-size: 0.875rem;
-            }
-
-            .about-section-title {
-                font-size: 1.25rem;
-            }
-
-            .about-section p {
-                font-size: 0.875rem;
-            }
-
-            footer {
-                padding: 1rem;
-            }
-
-            .made-with {
-                font-size: 0.8125rem;
-            }
-
-            .disclaimer {
-                font-size: 0.625rem;
-            }
-        }
-
-
-        @media (max-width: 480px) {
-
-
-            .header-container {
-                height: 48px;
-                padding: 0 0.75rem;
-            }
-
-            .logo-img {
-                width: 26px;
-                height: 26px;
-            }
-
-            .tab-nav {
-                padding: 0.1875rem;
-                gap: 0.125rem;
-            }
-
-            .tab-button {
-                padding: 0.375rem 0.5rem;
-                font-size: 0.75rem;
-
-            }
-
-            .theme-toggle {
-                width: 2rem;
-                height: 2rem;
-            }
-
-            .theme-toggle svg {
-                width: 0.875rem;
-                height: 0.875rem;
-            }
-
-
-            main {
-                padding: 0.75rem;
-            }
-
-
-            .hero {
-                padding: 1.25rem 0.75rem;
-                min-height: auto;
-                margin-top: 0.5rem;
-            }
-
-            .hero-badge {
-                padding: 0.25rem 0.5rem;
-                font-size: 0.6875rem;
-
-                margin-bottom: 0.75rem;
-            }
-
-            .hero-badge svg {
-                width: 11px;
-                height: 11px;
-            }
-
-            .hero h1 {
-                font-size: 1.5rem;
-
-                margin-bottom: 0.625rem;
-                line-height: 1.2;
-            }
-
-            .hero p {
-                font-size: 0.8125rem;
-
-                margin-bottom: 1.25rem;
-                padding: 0;
-                line-height: 1.5;
-            }
-
-
-            .btn {
-                padding: 0.625rem 1rem;
-                font-size: 0.8125rem;
-
-                width: 100%;
-
-                max-width: none;
-            }
-
-            .btn svg {
-                width: 0.875rem;
-                height: 0.875rem;
-            }
-
-            .btn-group {
-                flex-direction: column;
-                width: 100%;
-                gap: 0.625rem;
-            }
-
-
-            .section {
-                margin: 2rem 0;
-            }
-
-            .section-header {
-                margin-bottom: 1.25rem;
-            }
-
-            .section-title {
-                font-size: 1.25rem;
-            }
-
-            .section-subtitle {
-                font-size: 0.8125rem;
-            }
-
-
-            .cards-grid {
-                grid-template-columns: 1fr;
-                gap: 0.875rem;
-            }
-
-            .card {
-                padding: 1rem;
-            }
-
-            .card-icon {
-                width: 2.25rem;
-                height: 2.25rem;
-                margin-bottom: 0.625rem;
-            }
-
-            .card-icon svg {
-                width: 1.125rem;
-                height: 1.125rem;
-            }
-
-            .card-title {
-                font-size: 1rem;
-                margin-bottom: 0.25rem;
-            }
-
-            .card-content {
-                font-size: 0.75rem;
-
-            }
-
-
-            .steps-grid {
-                grid-template-columns: 1fr;
-                gap: 1.25rem;
-            }
-
-            .step-number {
-                width: 2.5rem;
-                height: 2.5rem;
-                font-size: 1.125rem;
-                margin-bottom: 0.625rem;
-            }
-
-            .step-title {
-                font-size: 0.9375rem;
-            }
-
-            .step-description {
-                font-size: 0.75rem;
-            }
-
-
-            .testimonial-card {
-                min-width: 220px;
-                padding: 1rem;
-            }
-
-            .testimonial-quote {
-                font-size: 0.8125rem;
-                margin-bottom: 0.875rem;
-            }
-
-            .testimonial-author {
-                font-size: 0.75rem;
-            }
-
-
-            .chat-container {
-                height: calc(100vh - 80px);
-
-                min-height: 280px;
-                max-height: calc(100vh - 80px);
-                border-radius: 0.375rem;
-                margin-bottom: 0;
-            }
-
-            .messages {
-                padding: 0.875rem;
-                gap: 0.625rem;
-            }
-
-            .message {
-                max-width: 88%;
-                padding: 0.5rem 0.75rem;
-                font-size: 0.75rem;
-
-            }
-
-            .input-container {
-                padding: 0.625rem;
-                gap: 0.5rem;
-            }
-
-            .message-input {
-                padding: 0.5rem 0.75rem;
-                font-size: 0.8125rem;
-                height: 36px;
-            }
-
-            .send-btn {
-                width: 36px;
-                height: 36px;
-            }
-
-            .send-btn svg {
-                width: 1rem;
-                height: 1rem;
-            }
-
-
-            .cta-section {
-                padding: 1.25rem 0.875rem;
-                margin: 1.5rem 0;
-                border-radius: 0.625rem;
-            }
-
-            .cta-section h2 {
-                font-size: 1.125rem;
-                margin-bottom: 0.625rem;
-            }
-
-            .cta-section p {
-                font-size: 0.75rem;
-                margin-bottom: 1rem;
-            }
-
-
-            .about-header {
-                padding-top: 0.75rem;
-                margin-bottom: 1.5rem;
-            }
-
-            .about-header h1 {
-                font-size: 1.375rem;
-            }
-
-            .about-header p {
-                font-size: 0.75rem;
-            }
-
-            .about-section {
-                margin-bottom: 1.5rem;
-            }
-
-            .about-section-title {
-                font-size: 1rem;
-                padding-bottom: 0.5rem;
-                margin-bottom: 0.625rem;
-            }
-
-            .about-section p {
-                font-size: 0.75rem;
-                line-height: 1.6;
-                margin-bottom: 0.625rem;
-            }
-
-            .team-grid {
-                gap: 0.875rem;
-                margin-top: 1rem;
-            }
-
-            .team-member {
-                padding: 1rem;
-            }
-
-            .team-photo {
-                width: 3.5rem;
-                height: 3.5rem;
-                margin-bottom: 0.625rem;
-            }
-
-            .team-photo svg {
-                width: 1.75rem;
-                height: 1.75rem;
-            }
-
-            .team-name {
-                font-size: 1rem;
-                margin-bottom: 0.125rem;
-            }
-
-            .team-role {
-                font-size: 0.75rem;
-            }
-
-            .team-bio {
-                font-size: 0.6875rem;
-            }
-
-            .values-grid {
-                gap: 0.75rem;
-            }
-
-            .value-item {
-                padding: 0.875rem;
-            }
-
-            .value-item strong {
-                font-size: 0.9375rem;
-            }
-
-            .value-item p {
-                font-size: 0.75rem;
-            }
-
-
-            footer {
-                padding: 0.75rem;
-            }
-
-            .made-with {
-                font-size: 0.6875rem;
-            }
-
-            .disclaimer {
-                font-size: 0.5625rem;
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>diabetes-slm</title>
+<meta name="description" content="A small language model that answers questions about diabetes.">
+<link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+<link href="https://api.fontshare.com/v2/css?f[]=switzer@300,400,600&display=swap" rel="stylesheet">
+<script>
+  document.documentElement.dataset.theme = localStorage.getItem("theme") ||
+    (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+</script>
+<style>
+:root {
+  --fs-h1: 1.75rem; --fs-h2: 1.2rem; --fs-body: .9375rem; --fs-small: .8125rem;
+  --bg: #fff; --text: #636363; --text-strong: #111; --text-dim: #767676;
+  --rule: #b8b8b8; --line: #ececec; --panel: #fafafa; --ink: #2a44ad;
+  --ink-soft: rgba(42, 68, 173, .1); --ink-line: rgba(42, 68, 173, .3); --warn: #b3541e; --red: #d12f2f; --selection: #e6e6e6;
+  --sans: "Switzer", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+:root[data-theme=dark] {
+  --bg: #000; --text: #878787; --text-strong: #ededed; --text-dim: #767676;
+  --rule: #4a4a4a; --line: #1c1c1c; --panel: #0a0a0a; --ink: #8ea6ff;
+  --ink-soft: rgba(142, 166, 255, .12); --ink-line: rgba(142, 166, 255, .3); --warn: #e59866; --red: #ff5c5c; --selection: #2a2a2a;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 300 var(--fs-body)/1.6 var(--sans); letter-spacing: .005em;
+  text-rendering: optimizeLegibility; transition: background-color .2s, color .2s;
+}
+:root[data-theme=dark] body { -webkit-font-smoothing: antialiased; }
+::selection { background: var(--selection); color: var(--text-strong); }
+a, .nav button {
+  color: var(--text-strong); text-decoration: underline; text-decoration-color: var(--ink-line);
+  text-decoration-thickness: 1px; text-underline-offset: 3px; transition: text-decoration-color .15s, color .15s;
+}
+a:hover, .nav button:hover { text-decoration-color: var(--ink); }
+p { margin: 0 0 .8em; }
+strong { font-weight: inherit; color: var(--text-strong); }
+code { font: inherit; font-weight: 400; color: var(--text-strong); }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 1px solid var(--text-strong); outline-offset: 3px; }
+
+.nav {
+  position: absolute; top: 1.125rem; right: 1.5rem; display: flex; gap: 1.125rem;
+  font-size: var(--fs-small);
+}
+.nav a[aria-current=page] { color: var(--ink); text-decoration-color: var(--ink); }
+
+.page { max-width: 42rem; margin: 0 auto; padding: 3.5rem 1.5rem 3.5rem; }
+.view[hidden] { display: none; }
+
+h1 { font: 600 var(--fs-h1)/1.3 var(--sans); color: var(--text-strong); margin: 0 0 .4rem; letter-spacing: -.01em; }
+h2 { font: 600 var(--fs-h2)/1.3 var(--sans); color: var(--text-strong); margin: 2.25rem 0 .6rem; }
+@keyframes blink { 50% { opacity: 0; } }
+.lede { color: var(--text); }
+blockquote { margin: 1rem 0; color: var(--red); }
+
+
+figure { margin: 1rem 0 1.1rem; }
+.box {
+  border: 1px solid var(--line); background: var(--panel);
+  padding: 1rem 1.1rem; position: relative; overflow: hidden;
+}
+.box-title {
+  font-size: var(--fs-small); color: var(--text-dim);
+  margin: -.2rem 0 .7rem; display: flex; justify-content: space-between;
+}
+
+.spec.wide { grid-template-columns: 11.5rem 1fr; }
+.stack { margin-top: 1.5rem; }
+.sep { grid-column: 1 / -1; height: 4px; margin: .7rem 0; }
+.stack h3 { margin-top: .5rem; }
+h3 { font: 600 var(--fs-body)/1.6 var(--sans); color: var(--text-strong); margin: 1.1rem 0 .35rem; }
+.spec { display: grid; grid-template-columns: 9rem 1fr; gap: .3rem 1rem; margin: 0; }
+.spec dt { color: var(--text-strong); font-weight: 400; }
+.spec dd { margin: 0; }
+.toc { line-height: 1.75; margin: 1.1rem 0 0; padding: 0; list-style: none; columns: 2; }
+
+.pipe { list-style: none; margin: 0; padding: 0; }
+.pipe li { display: grid; grid-template-columns: 9.5rem 1fr; gap: 1.25rem; position: relative; padding-bottom: .85rem; }
+.pipe li:last-child { padding-bottom: 0; }
+.pipe .node {
+  font-size: var(--fs-small); color: var(--text-strong); border: 1px solid var(--rule); padding: .45rem .6rem; background: var(--bg); text-align: center;
+  align-self: start; position: relative; z-index: 1;
+}
+.pipe .node.hot { border-color: var(--ink); color: var(--ink); }
+.pipe .desc { font-size: var(--fs-small); padding-top: .3rem; }
+.pipe li:not(:last-child)::after {
+  content: ""; position: absolute; left: 4.75rem; top: 2.1rem; bottom: 0; width: 1px;
+  background: repeating-linear-gradient(to bottom, var(--rule) 0 3px, transparent 3px 6px);
+  background-size: 1px 6px; animation: flow .6s linear infinite;
+}
+@keyframes flow { to { background-position: 0 6px; } }
+
+
+.bars { display: grid; grid-template-columns: 7.5rem 1fr; gap: .4rem 1rem; align-items: center; font-size: var(--fs-small); }
+.bars .label { color: var(--text); text-align: right; }
+.bars .track { position: relative; height: 1.15rem; }
+.bars .fill { height: 100%; background: var(--rule); width: 0; transition: width 1.1s cubic-bezier(.2, .7, .2, 1); }
+.bars .fill.ink { background: var(--ink); }
+.bars .val { position: absolute; top: 0; left: calc(var(--w) + .5rem); line-height: 1.15rem; color: var(--text-strong); white-space: nowrap; transition: left 1.1s cubic-bezier(.2, .7, .2, 1); }
+
+svg text { font-family: var(--sans); }
+.s-dim, .s-strong, .s-ink { font-size: 12.5px; }
+.diagram { display: block; min-width: 34rem; }
+.box:has(.diagram) { overflow-x: auto; }
+.s-dim { fill: var(--text-dim); }
+.s-strong { fill: var(--text-strong); }
+.s-ink { fill: var(--ink); }
+.s-box { fill: var(--bg); stroke: var(--rule); }
+.s-box-ink { fill: var(--ink-soft); stroke: var(--ink); }
+.s-arrow { stroke: var(--text-dim); stroke-width: 1; fill: none; marker-end: url(#arrow); }
+.s-flow { stroke: var(--ink); stroke-width: 1.2; fill: none; stroke-dasharray: 3 4; animation: dash 1s linear infinite; }
+@keyframes dash { to { stroke-dashoffset: -7; } }
+
+
+.rank { display: grid; grid-template-columns: 3.5rem 1fr 7rem; gap: .5rem .9rem; align-items: center; font-size: var(--fs-small); }
+.rank .id { color: var(--text-dim); }
+.rank .q { color: var(--text-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rank .q.win::after { content: " <- this one"; color: var(--ink); }
+.rank .sc { display: flex; align-items: center; gap: .45rem; }
+.rank .sc i { display: block; height: .5rem; background: var(--rule); }
+.rank .sc i.ink { background: var(--ink); }
+
+
+
+
+.foot { margin-top: 2.5rem; font-size: var(--fs-small); color: var(--text-dim); display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+
+.reveal { opacity: 0; transform: translateY(8px); transition: opacity .6s ease, transform .6s ease; }
+.reveal.shown { opacity: 1; transform: none; }
+
+.shell { border: 1px solid var(--line); background: var(--panel); overflow: hidden; }
+.shell-bar {
+  display: flex; align-items: center; gap: .5rem; padding: .6rem .9rem; border-bottom: 1px solid var(--line);
+  font-size: var(--fs-small); color: var(--text-dim);
+}
+.shell-bar .state { margin-left: auto; display: flex; align-items: center; gap: .4rem; }
+.shell-bar .led { width: 6px; height: 6px; border-radius: 50%; background: var(--warn); }
+.shell-bar .led.ok { background: var(--ink); }
+.shell-bar .led.busy { animation: blink .7s steps(1) infinite; }
+.screen {
+  font-size: var(--fs-body); line-height: 1.65; padding: 1rem 1.1rem 1.25rem; height: min(62vh, 34rem);
+  overflow-y: auto; color: var(--text); scroll-behavior: smooth;
+}
+.screen .ln { white-space: pre-wrap; word-break: break-word; }
+.screen .q::before { content: "> "; color: var(--ink); }
+.screen .out { color: var(--text-strong); margin: .35rem 0 .2rem; }
+.screen .out.live::after { content: ""; display: inline-block; width: .5em; height: 1em; background: var(--ink); vertical-align: -.12em; margin-left: 2px; animation: blink .9s steps(1) infinite; }
+.screen .block { margin-bottom: 1.1rem; }
+.prompt-line { display: flex; gap: .55rem; align-items: baseline; }
+.prompt-line .ps1 { color: var(--ink); white-space: nowrap; }
+.prompt-line input {
+  flex: 1; min-width: 0; font: inherit; color: var(--text-strong); background: none; border: 0;
+  outline: none; caret-color: var(--ink); padding: 0;
+}
+.prompt-line input:disabled { opacity: .4; }
+.prompt-line input::placeholder { color: var(--text-dim); }
+.note { font-size: var(--fs-small); color: var(--red); margin-top: 1rem; }
+
+@media (max-width: 640px) {
+  .spec { grid-template-columns: 6.5rem 1fr; }
+  .page { padding: 3.5rem 1.1rem 2.5rem; }
+  .nav { left: 1.1rem; right: 1.1rem; justify-content: space-between; gap: 0; }
+  .pipe li { grid-template-columns: 7.5rem 1fr; gap: .8rem; }
+  .pipe li:not(:last-child)::after { left: 3.75rem; }
+  .bars { grid-template-columns: 5.5rem 1fr; }
+  .rank { grid-template-columns: 3rem 1fr 4.5rem; }
+  .toc { columns: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .reveal { opacity: 1; transform: none; }
+}
+</style>
 </head>
-
 <body>
-    <header>
-        <div class="header-container">
-            <div class="logo-section">
-                <img src="/static/logo.svg" alt="Logo" class="logo-img logo-dark">
-                <img src="/static/logo-light.svg" alt="Logo" class="logo-img logo-light">
-            </div>
-            <div class="header-center">
-                <nav class="tab-nav">
-                    <button class="tab-button active" data-tab="home">Home</button>
-                    <button class="tab-button" data-tab="chat">Chat</button>
-                    <button class="tab-button" data-tab="about">About</button>
-                </nav>
-            </div>
-            <div class="header-right">
-                <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
-                    <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                    </svg>
-                    <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="5"></circle>
-                        <line x1="12" y1="1" x2="12" y2="3"></line>
-                        <line x1="12" y1="21" x2="12" y2="23"></line>
-                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                        <line x1="1" y1="12" x2="3" y2="12"></line>
-                        <line x1="21" y1="12" x2="23" y2="12"></line>
-                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-                    </svg>
-                </button>
-            </div>
-        </div>
-    </header>
 
-    <main>
+<nav class="nav" aria-label="Primary">
+  <a href="#architecture" data-view="architecture">architecture</a>
+  <a href="#playground" data-view="playground">playground</a>
+  <a href="https://github.com/subratomandal/diabetes" target="_blank" rel="noopener noreferrer">github</a>
+  <button type="button" id="theme" aria-label="Toggle light and dark theme"></button>
+</nav>
 
-        <div id="home-content" class="tab-content active">
-            <section class="hero">
-                <span class="hero-badge">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M13 10V3L4 14h7v7l9-11h-7z" />
-                    </svg>
-                    AI-Powered Assistance
-                </span>
-                <h1>Manage Your Diabetes<br><span class="gradient-text">Smarter With AI</span></h1>
-                <p>Get personalized guidance for glucose management, diet planning, and lifestyle adjustments. Instant,
-                    AI-powered advice tailored to your needs.</p>
-                <div class="btn-group">
-                    <button class="btn btn-primary" data-tab-target="chat">
-                        <img src="/static/chat-bubbles.png" alt="Chat"
-                            style="width: 1.125rem; height: 1.125rem; filter: brightness(0) invert(1);">
-                        Start Chatting
-                    </button>
-                    <button class="btn btn-secondary" data-tab-target="about">Learn More</button>
-                </div>
-            </section>
+<main class="page">
 
-            <section class="section">
-                <div class="section-header">
-                    <h2 class="section-title">What We Offer</h2>
-                    <p class="section-subtitle">Comprehensive tools to help you manage diabetes effectively</p>
-                </div>
-                <div class="cards-grid">
-                    <div class="card">
-                        <div class="card-icon">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
-                                <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
-                                <line x1="6" y1="1" x2="6" y2="4"></line>
-                                <line x1="10" y1="1" x2="10" y2="4"></line>
-                                <line x1="14" y1="1" x2="14" y2="4"></line>
-                            </svg>
-                        </div>
-                        <h3 class="card-title">Glucose Management</h3>
-                        <p class="card-content">Get personalized advice on blood glucose monitoring, insulin management,
-                            and understanding your readings.</p>
-                    </div>
-                    <div class="card">
-                        <div class="card-icon">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                stroke-linecap="round" stroke-linejoin="round">
-                                <path
-                                    d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06z">
-                                </path>
-                            </svg>
-                        </div>
-                        <h3 class="card-title">Diet Planning</h3>
-                        <p class="card-content">Learn about carbohydrate counting, meal planning, and food choices that
-                            help maintain healthy blood sugar levels.</p>
-                    </div>
-                    <div class="card">
-                        <div class="card-icon">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="12" cy="12" r="10"></circle>
-                                <polyline points="12 6 12 12 16 14"></polyline>
-                            </svg>
-                        </div>
-                        <h3 class="card-title">Physical Activity</h3>
-                        <p class="card-content">Discover how exercise affects your glucose levels and get safe,
-                            effective activity recommendations.</p>
-                    </div>
-                    <div class="card">
-                        <div class="card-icon">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
-                            </svg>
-                        </div>
-                        <h3 class="card-title">Health Monitoring</h3>
-                        <p class="card-content">Get insights on tracking health metrics, understanding lab results, and
-                            recognizing warning signs.</p>
-                    </div>
-                </div>
-            </section>
+<section class="view" id="architecture">
+  <h1>DiabetesSLM</h1>
+  <p class="lede">A small language model that answers questions about diabetes.</p>
+  <blockquote>This is a demo, not medical advice.</blockquote>
 
-            <section class="section">
-                <div class="section-header">
-                    <h2 class="section-title">How It Works</h2>
-                    <p class="section-subtitle">Simple steps to get started</p>
-                </div>
-                <div class="steps-grid">
-                    <div class="step">
-                        <div class="step-number">1</div>
-                        <h3 class="step-title">Start a Chat</h3>
-                        <p class="step-description">Open the chat interface - no account or login required.</p>
-                    </div>
-                    <div class="step">
-                        <div class="step-number">2</div>
-                        <h3 class="step-title">Ask Questions</h3>
-                        <p class="step-description">Inquire about any diabetes-related topic that concerns you.</p>
-                    </div>
-                    <div class="step">
-                        <div class="step-number">3</div>
-                        <h3 class="step-title">Get Advice</h3>
-                        <p class="step-description">Receive AI-generated guidance based on current medical knowledge.
-                        </p>
-                    </div>
-                    <div class="step">
-                        <div class="step-number">4</div>
-                        <h3 class="step-title">Take Control</h3>
-                        <p class="step-description">Apply insights to better manage your condition daily.</p>
-                    </div>
-                </div>
-            </section>
+  <ol class="toc">
+    <li><a href="#a-path">How it works</a></li>
+    <li><a href="#a-data">The data</a></li>
+    <li><a href="#a-retr">Finding the right answer</a></li>
+    <li><a href="#a-t5">The model</a></li>
+    <li><a href="#a-deep">Highlights</a></li>
+  </ol>
 
-            <section class="section">
-                <div class="section-header">
-                    <h2 class="section-title">What Users Say</h2>
-                    <p class="section-subtitle">Real experiences from people managing diabetes</p>
-                </div>
-                <div class="testimonials-container">
-                    <div class="testimonial-card">
-                        <p class="testimonial-quote">This app has transformed how I manage my Type 2 diabetes. The meal
-                            planning advice is practical and has helped me maintain steadier levels.</p>
-                        <p class="testimonial-author">Sarah K., Type 2 Diabetes</p>
-                    </div>
-                    <div class="testimonial-card">
-                        <p class="testimonial-quote">As a parent of a child with Type 1, this tool has been incredibly
-                            helpful for answering those middle-of-the-night questions.</p>
-                        <p class="testimonial-author">Mark T., Parent of T1D Child</p>
-                    </div>
-                    <div class="testimonial-card">
-                        <p class="testimonial-quote">The exercise recommendations are tailored perfectly to how my body
-                            responds. It's like having a diabetes educator in my pocket.</p>
-                        <p class="testimonial-author">Lisa M., Type 1 Diabetes</p>
-                    </div>
-                </div>
-            </section>
+  <h2 id="a-path">How it works</h2>
+  <p>When you type a question, this is basically what happens:</p>
+  <figure class="reveal">
+    <div class="box">
+      <ol class="pipe">
+        <li><span class="node">you</span><span class="desc">You type a question in the playground and hit enter.</span></li>
+        <li><span class="node">flask</span><span class="desc">The Python server gets it.</span></li>
+        <li><span class="node hot">search</span><span class="desc">It looks through my CSV file and picks the answer that matches your question the most.</span></li>
+        <li><span class="node hot">flan-t5</span><span class="desc">That text plus your question goes to the model, and it writes an answer.</span></li>
+        <li><span class="node">you</span><span class="desc">The answer shows up word by word, like it's typing.</span></li>
+      </ol>
+    </div>
+  </figure>
+  <p>The whole backend is two files. <code>app.py</code> is the Flask server and <code>model.py</code> does the search and runs the model.</p>
 
-            <section class="cta-section">
-                <h2>Ready to Take Control?</h2>
-                <p>Start chatting today and discover how AI can help you manage your condition better.</p>
-                <button class="btn btn-primary" data-tab-target="chat">Get Started</button>
-            </section>
-        </div>
+  <h2 id="a-data">The data</h2>
+  <p>I made a CSV file called <code>medical_qa.csv</code> with 66 questions and answers about diabetes. I wrote them from the NHS diabetes pages. It has three columns, <code>id</code>, <code>question</code> and <code>answer</code>. The answers had little citation numbers like [2, 44] in them, so the code removes those when it loads the file.</p>
+  <figure class="reveal">
+    <div class="box">
+      <div class="box-title"><span>how many questions per topic</span><span>66 total</span></div>
+      <div class="bars" data-max="18">
+        <span class="label">types</span><div class="track"><div class="fill ink" data-v="18"></div><span class="val">18</span></div>
+        <span class="label">causes, risk</span><div class="track"><div class="fill" data-v="13"></div><span class="val">13</span></div>
+        <span class="label">diagnosis</span><div class="track"><div class="fill" data-v="10"></div><span class="val">10</span></div>
+        <span class="label">treatment</span><div class="track"><div class="fill" data-v="10"></div><span class="val">10</span></div>
+        <span class="label">diet</span><div class="track"><div class="fill" data-v="6"></div><span class="val">6</span></div>
+        <span class="label">exercise</span><div class="track"><div class="fill" data-v="4"></div><span class="val">4</span></div>
+        <span class="label">symptoms</span><div class="track"><div class="fill" data-v="3"></div><span class="val">3</span></div>
+        <span class="label">monitoring</span><div class="track"><div class="fill" data-v="2"></div><span class="val">2</span></div>
+      </div>
+    </div>
+  </figure>
+  <p>Most of my questions ended up being about the types of diabetes, so it answers those the best.</p>
 
+  <h2 id="a-retr">Finding the right answer</h2>
+  <p>Before the model does anything, the code has to find which of my 66 answers fits your question. I did this in a pretty simple way. It takes the words from your question, throws away boring ones like "what" and "is", and checks which question in the CSV has the most of the same words. Rare words like "causes" count more than words like "diabetes", because "diabetes" is in almost every row anyway.</p>
+  <figure class="reveal">
+    <div class="box">
+      <div class="box-title"><span>you ask: "what causes type 1"</span><span>best matches</span></div>
+      <div class="rank">
+        <span class="id">QA_019</span><span class="q win">What causes Type 1 Diabetes (T1D)?</span><span class="sc"><i class="ink" style="width:100%"></i></span>
+        <span class="id">QA_022</span><span class="q">What causes Type 2 Diabetes (T2D)?</span><span class="sc"><i style="width:73%"></i></span>
+        <span class="id">QA_005</span><span class="q">What is Type 1 Diabetes (T1D)?</span><span class="sc"><i style="width:53%"></i></span>
+      </div>
+    </div>
+  </figure>
+  <p>The top one wins and its answer gets sent to the model along with your question. So the model is not answering from memory, it's kind of rewriting my answer in its own words. I did it like this because when I asked the model stuff without giving it any text, it said some wrong things.</p>
 
-        <div id="chat-content" class="tab-content">
-            <div class="chat-container">
-                <div class="messages" id="chat-messages">
-                    <div class="message bot-message">
-                        Hello! I'm your AI assistant for diabetes information and management. How can I help you today?
-                    </div>
-                </div>
-                <div class="input-container">
-                    <textarea class="message-input" id="user-input"
-                        placeholder="Ask about diabetes management, diet, or health..." rows="1"></textarea>
-                    <button class="send-btn" id="send-button">
-                        <svg viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path>
-                        </svg>
-                    </button>
-                </div>
-            </div>
-        </div>
+  <h2 id="a-t5">The model</h2>
+  <p>The model is <code>flan-t5-base</code> from Google. It's free on Hugging Face and small enough to run on a normal CPU. It has two parts. The encoder reads the whole prompt first, and then the decoder writes the answer one word at a time.</p>
+  <figure class="reveal">
+    <div class="box">
+      <svg class="diagram" viewBox="0 0 560 210" width="100%" role="img" aria-label="Encoder decoder diagram">
+        <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--text-dim)"/></marker></defs>
+        <text class="s-dim" x="10" y="20">my answer from the csv + your question</text>
+        <path class="s-arrow" d="M115 30 V48"/>
+        <rect class="s-box" x="10" y="50" width="210" height="100"/>
+        <text class="s-strong" x="115" y="96" text-anchor="middle">encoder</text>
+        <text class="s-dim" x="115" y="114" text-anchor="middle">reads everything once</text>
+        <path class="s-flow" d="M222 100 H330"/>
+        <rect class="s-box-ink" x="332" y="50" width="218" height="100"/>
+        <text class="s-strong" x="441" y="96" text-anchor="middle">decoder</text>
+        <text class="s-dim" x="441" y="114" text-anchor="middle">writes one word at a time</text>
+        <path class="s-arrow" d="M441 152 V170"/>
+        <text class="s-ink" x="441" y="190" text-anchor="middle">"The exact trigger for..."</text>
+      </svg>
+    </div>
+  </figure>
+  <p>I made it always pick the most likely next word instead of trying a bunch of options. It's faster that way, and it means the same question always gives the same answer.</p>
 
+  <h2 id="a-deep">Highlights</h2>
+  <dl class="spec wide">
+    <dt>Inverse document frequency (IDF)</dt><dd>Every word gets a weight based on how many of the 66 rows contain it: log(1 + 66 / rows with that word). Rare words weigh more. "diabetes" is in almost every row so it's only 0.73, "causes" is 2.12, "hba1c" is 3.14.</dd>
+    <div class="sep"></div>
+    <dt>Retrieval-augmented generation (RAG)</dt><dd>The picked text and your question go to the model together, so it writes from my text instead of from memory.</dd>
+    <div class="sep"></div>
+    <dt>Encoder-decoder transformer</dt><dd>flan-t5-base, 248M parameters. The encoder (12 layers) reads the prompt, and the decoder (12 layers) writes the answer. This is also called a sequence-to-sequence (seq2seq) model.</dd>
+    <div class="sep"></div>
+    <dt>Multi-head self-attention</dt><dd>Each token looks at the other tokens and mixes in information from them. There are 12 heads, each 64 wide, so they look for different things at the same time.</dd>
+    <div class="sep"></div>
+    <dt>Cross-attention</dt><dd>Each step, the decoder looks at the encoder's output. This is how it reads my text while writing.</dd>
+    <div class="sep"></div>
+    <dt>Relative position bias</dt><dd>T5 doesn't store "this is token 5". Attention gets a small bonus or penalty based on how far apart two tokens are, grouped into 32 distance buckets.</dd>
+    <div class="sep"></div>
+    <dt>KV cache</dt><dd>The keys and values from attention are saved between steps, so each new token doesn't recompute the whole answer so far. The encoder only runs once per question.</dd>
+    <div class="sep"></div>
+    <dt>Repetition penalty</dt><dd>Tokens that already appeared get their score pushed down by 1.15, so it doesn't keep saying the same words.</dd>
+    <div class="sep"></div>
+    <dt>N-gram blocking</dt><dd>Any 3 tokens in a row that already appeared can't appear again, which stops it getting stuck in loops.</dd>
+    <div class="sep"></div>
+    <dt>Token streaming</dt><dd>Generation runs in a background thread and pushes each piece of text into a queue as soon as it's ready. This is the producer-consumer pattern. The server reads from the queue and sends each piece right away.</dd>
+  </dl>
 
-        <div id="about-content" class="tab-content">
-            <section class="about-header">
-                <h1>About <span class="gradient-text">Us</span></h1>
-                <p>Learn about our mission to transform diabetes management through accessible AI assistance.</p>
-            </section>
+  <div class="stack">
+  <div class="sep"></div>
+  <h3>Languages used</h3>
+  <dl class="spec">
+    <dt>Python</dt><dd>backend, search and running the model</dd>
+    <dt>HTML, CSS</dt><dd>the website</dd>
+    <dt>JavaScript</dt><dd>sending questions and showing the answer as it comes in</dd>
+  </dl>
 
-            <section class="about-section">
-                <h2 class="about-section-title">Our Mission</h2>
-                <p>We were created with a simple yet powerful mission: to make diabetes management knowledge accessible
-                    to everyone. We believe that personalized guidance shouldn't be limited by geography, financial
-                    resources, or healthcare access.</p>
-                <p>By leveraging advanced artificial intelligence, we've built a platform that provides instant,
-                    evidence-based advice tailored to individual needs. Our goal is to empower people living with
-                    diabetes to make informed decisions about their health every day.</p>
-            </section>
+  <div class="sep"></div>
+  <h3>Libraries used</h3>
+  <dl class="spec">
+    <dt>Flask</dt><dd>the web server and the <code>/ask</code> route</dd>
+    <dt>PyTorch</dt><dd>runs the model on the CPU</dd>
+    <dt>Transformers</dt><dd>loads flan-t5 and its tokenizer, and streams the output</dd>
+    <dt>SentencePiece</dt><dd>splits text into tokens for T5</dd>
+    <dt>csv, re, math</dt><dd>reading and cleaning the dataset, scoring the search (Python standard library)</dd>
+    <dt>threading</dt><dd>loading the model and generating in the background (Python standard library)</dd>
+  </dl>
 
-            <section class="about-section">
-                <h2 class="about-section-title">Our Technology</h2>
-                <p>This platform is powered by a custom large language model (LLM) that has been specifically trained on
-                    diabetes management literature, medical journals, nutritional data, and exercise science.</p>
-                <p>Our system is continuously updated with the latest research and guidelines. While we strive for
-                    accuracy, this is designed as an educational tool and complement to professional medical care, not a
-                    replacement for it.</p>
-            </section>
+  <div class="sep"></div>
+  <h3>Model and tools</h3>
+  <dl class="spec">
+    <dt>Model</dt><dd><code>google/flan-t5-base</code>, 248M parameters</dd>
+    <dt>Dataset</dt><dd><code>medical_qa.csv</code>, 66 questions and answers</dd>
+    <dt>Hosting</dt><dd>Hugging Face Spaces, free CPU</dd>
+    <dt>Container</dt><dd>Docker</dd>
+  </dl>
+  </div>
 
-            <section class="about-section">
-                <h2 class="about-section-title">Our Team</h2>
-                <div class="team-grid">
-                    <div class="team-member">
-                        <div class="team-photo">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                                <circle cx="12" cy="7" r="4"></circle>
-                            </svg>
-                        </div>
-                        <h3 class="team-name">Subrato Mandal</h3>
-                        <p class="team-role">Founder</p>
-                        <p class="team-bio">Passionate about leveraging AI to make healthcare more accessible to
-                            everyone.</p>
-                    </div>
-                </div>
-            </section>
+  <div class="foot">
+    <span>diabetes-slm</span>
+    <span><a href="https://github.com/subratomandal/diabetes" target="_blank" rel="noopener noreferrer">GitHub</a> · <a href="https://subratomandal.com">subratomandal.com</a></span>
+  </div>
+</section>
 
-            <section class="about-section">
-                <h2 class="about-section-title">Our Values</h2>
-                <div class="values-grid">
-                    <div class="value-item">
-                        <strong>Accessibility</strong>
-                        <p>Quality diabetes information available to everyone, regardless of location or resources.</p>
-                    </div>
-                    <div class="value-item">
-                        <strong>Accuracy</strong>
-                        <p>Evidence-based information aligned with current medical standards and best practices.</p>
-                    </div>
-                    <div class="value-item">
-                        <strong>Empowerment</strong>
-                        <p>Helping people gain confidence in making daily health decisions.</p>
-                    </div>
-                    <div class="value-item">
-                        <strong>Privacy</strong>
-                        <p>We respect your privacy and do not store personal health information.</p>
-                    </div>
-                </div>
-            </section>
+<section class="view" id="playground" hidden>
+  <h1 style="margin-bottom:1rem">Playground</h1>
+  <div class="shell">
+    <div class="shell-bar">
+      <span>diabetes-slm: python app.py</span>
+      <span class="state"><span class="led" id="led"></span><span id="state">connecting</span></span>
+    </div>
+    <div class="screen" id="screen" aria-live="polite">
+      <div id="log"></div>
+      <label class="prompt-line">
+        <span class="ps1">&gt;</span>
+        <input id="input" placeholder="ask about diabetes" autocomplete="off" spellcheck="false" maxlength="500" aria-label="Ask a question about diabetes" disabled>
+      </label>
+    </div>
+  </div>
+  <p class="note">Everything under your question is written by the model. This is not medical advice.</p>
+</section>
 
-            <section class="cta-section">
-                <h2>Experience It Today</h2>
-                <p>Have questions about managing your diabetes? Try our AI assistant and get personalized guidance.</p>
-                <button class="btn btn-primary" data-tab-target="chat">Start Chatting Now</button>
-            </section>
-        </div>
-    </main>
+</main>
 
-    <footer>
-        <a href="https://github.com/subratomandal/diabetes" target="_blank" rel="noopener noreferrer"
-            class="made-with">Made with ♡ by Subrato</a>
-        <p class="disclaimer">This provides informational content only and is not a substitute for professional medical
-            advice.</p>
-    </footer>
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
+const themeBtn = $("#theme");
+const paintTheme = () => themeBtn.textContent = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+themeBtn.onclick = () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  localStorage.setItem("theme", next);
+  paintTheme();
+};
+paintTheme();
 
-            const themeToggle = document.getElementById('theme-toggle');
-            const html = document.documentElement;
+function route() {
+  const id = location.hash.slice(1);
+  const view = id === "playground" ? "playground" : "architecture";
+  $$(".view").forEach(v => v.hidden = v.id !== view);
+  $$(".nav a").forEach(a => a.dataset.view === view ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  if (view === "playground") { boot(); setTimeout(() => input.focus(), 0); }
+  else if (id && id !== "architecture") $("#" + CSS.escape(id))?.scrollIntoView();
+  else scrollTo(0, 0);
+}
+addEventListener("hashchange", route);
 
-            const savedTheme = localStorage.getItem('theme');
-            const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+const seen = new IntersectionObserver(entries => entries.forEach(e => {
+  if (!e.isIntersecting) return;
+  e.target.classList.add("shown");
+  seen.unobserve(e.target);
+  e.target.dispatchEvent(new Event("shown"));
+}), { threshold: .25 });
+$$(".reveal").forEach(el => seen.observe(el));
 
-            if (savedTheme) {
-                html.setAttribute('data-theme', savedTheme);
-            } else if (!systemPrefersDark) {
-                html.setAttribute('data-theme', 'light');
-            }
+$$(".bars").forEach(bars => {
+  const max = +bars.dataset.max;
+  const draw = () => $$(".fill", bars).forEach(f => {
+    const w = Math.max(.6, f.dataset.v / max * 100) * .72 + "%";
+    f.style.width = w;
+    f.nextElementSibling.style.setProperty("--w", w);
+  });
+  bars.closest(".reveal").addEventListener("shown", draw);
+});
 
-            themeToggle.addEventListener('click', () => {
-                const currentTheme = html.getAttribute('data-theme');
-                const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+const screen = $("#screen"), log = $("#log"), input = $("#input"), led = $("#led"), state = $("#state");
+const history = [];
+let hpos = 0, booted = false;
 
-                if (newTheme === 'dark') {
-                    html.removeAttribute('data-theme');
-                } else {
-                    html.setAttribute('data-theme', newTheme);
-                }
+function line(text, cls = "", parent = log) {
+  const d = document.createElement("div");
+  d.className = "ln " + cls;
+  d.textContent = text;
+  parent.append(d);
+  screen.scrollTop = screen.scrollHeight;
+  return d;
+}
+function setState(text, kind) {
+  if (kind === "ok" && text !== "generating") state.dataset.model = text;
+  state.textContent = text;
+  led.className = "led " + (kind || "");
+}
 
-                localStorage.setItem('theme', newTheme);
-            });
+async function boot() {
+  if (booted) return;
+  booted = true;
+  const started = performance.now();
+  for (;;) {
+    let s;
+    try { s = await (await fetch("/status")).json(); }
+    catch { setState("offline"); await new Promise(r => setTimeout(r, 3000)); continue; }
+    if (s.error) { setState("error"); return; }
+    if (s.ready) {
+      setState(s.model, "ok");
+      input.disabled = false;
+      input.focus();
+      return;
+    }
+    setState(`loading ${Math.round((performance.now() - started) / 1000)}s`, "busy");
+    await new Promise(r => setTimeout(r, 1000));
+  }
+}
 
+async function ask(q) {
+  input.disabled = true;
+  setState("generating", "ok busy");
+  const block = document.createElement("div");
+  block.className = "block";
+  log.append(block);
+  line(q, "q", block);
+  const out = line("", "out live", block);
+  try {
+    const res = await fetch("/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query: q }) });
+    if (!res.ok) throw new Error(res.status);
+    const reader = res.body.getReader(), dec = new TextDecoder();
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      out.textContent += dec.decode(value, { stream: true });
+      screen.scrollTop = screen.scrollHeight;
+    }
+    setState(state.dataset.model, "ok");
+  } catch (e) {
+    setState(`error ${e.message}`);
+  } finally {
+    out.classList.remove("live");
+    input.disabled = false;
+    input.focus();
+  }
+}
 
-            const tabButtons = document.querySelectorAll('.tab-button');
-            const tabContents = document.querySelectorAll('.tab-content');
-            const ctaButtons = document.querySelectorAll('.btn[data-tab-target]');
+input.addEventListener("keydown", e => {
+  if (e.key === "Enter") {
+    const q = input.value.trim();
+    input.value = "";
+    if (!q || input.disabled) return;
+    history.push(q);
+    hpos = history.length;
+    ask(q);
+  } else if (e.key === "ArrowUp" && hpos > 0) {
+    input.value = history[--hpos]; e.preventDefault();
+  } else if (e.key === "ArrowDown") {
+    hpos = Math.min(history.length, hpos + 1);
+    input.value = history[hpos] || "";
+  }
+});
+screen.addEventListener("click", () => { if (!getSelection().toString()) input.focus(); });
 
-            function switchTab(targetTabId) {
-                tabButtons.forEach(button => {
-                    button.classList.toggle('active', button.getAttribute('data-tab') === targetTabId);
-                });
-
-                tabContents.forEach(content => {
-                    content.classList.toggle('active', content.id === targetTabId + '-content');
-                });
-
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            }
-
-            tabButtons.forEach(button => {
-                button.addEventListener('click', () => switchTab(button.getAttribute('data-tab')));
-            });
-
-            ctaButtons.forEach(button => {
-                button.addEventListener('click', () => switchTab(button.getAttribute('data-tab-target')));
-            });
-
-
-            const messagesContainer = document.getElementById('chat-messages');
-            const userInput = document.getElementById('user-input');
-            const sendButton = document.getElementById('send-button');
-
-            userInput.addEventListener('input', () => {
-                userInput.style.height = 'auto';
-                userInput.style.height = Math.min(userInput.scrollHeight, 100) + 'px';
-            });
-
-            userInput.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                    e.preventDefault();
-                    sendMessage();
-                }
-            });
-
-            sendButton.addEventListener('click', sendMessage);
-
-            function sendMessage() {
-                const message = userInput.value.trim();
-                if (!message) return;
-
-                addMessage(message, 'user');
-                userInput.value = '';
-                userInput.style.height = '40px';
-
-                showThinkingIndicator();
-
-                fetch('/ask', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ query: message })
-                })
-                    .then(response => {
-                        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-                        return response.json();
-                    })
-                    .then(data => {
-                        removeThinkingIndicator();
-                        addMessage(data?.response || "Sorry, I received an unexpected response.", 'bot');
-                    })
-                    .catch(error => {
-                        removeThinkingIndicator();
-                        addMessage(`Sorry, I'm having trouble connecting. ${error.message}`, 'bot');
-                        console.error('Error:', error);
-                    });
-            }
-
-            function addMessage(content, type) {
-                const messageDiv = document.createElement('div');
-                messageDiv.className = `message ${type}-message`;
-                messageDiv.textContent = content;
-                messagesContainer.appendChild(messageDiv);
-                scrollToBottom();
-            }
-
-            function showThinkingIndicator() {
-                if (messagesContainer.querySelector('.thinking')) return;
-                const thinkingDiv = document.createElement('div');
-                thinkingDiv.className = 'thinking';
-                thinkingDiv.innerHTML = '<span></span><span></span><span></span>';
-                messagesContainer.appendChild(thinkingDiv);
-                scrollToBottom();
-            }
-
-            function removeThinkingIndicator() {
-                const thinkingDiv = messagesContainer.querySelector('.thinking');
-                if (thinkingDiv) thinkingDiv.remove();
-            }
-
-            function scrollToBottom() {
-                const lastMessage = messagesContainer.lastElementChild;
-                if (lastMessage) {
-                    lastMessage.scrollIntoView({ behavior: "smooth", block: "start" });
-                }
-            }
-        });
-    </script>
+route();
+</script>
 </body>
-
 </html>
