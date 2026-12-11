@@ -1,19 +1,22 @@
-# diabetes-slm
+# DiabetesSLM
 
-A small app where you ask questions about diabetes and a language model answers them.
-
-[Live demo on Hugging Face Spaces](https://huggingface.co/spaces/subratomandalme/diabetes)
+A small language model that answers questions about diabetes.
 
 This is a demo, not medical advice.
 
+[Try it on Hugging Face Spaces](https://huggingface.co/spaces/subratomandalme/diabetes)
+
+![Architecture page](screenshots/architecture.png)
+
+![Playground](screenshots/playground.png)
+
 ## How it works
 
-1. You type a question.
-2. The code looks through `medical_qa.csv` (66 questions and answers I wrote from the NHS diabetes pages) and picks the one that matches your question the most.
-3. That answer plus your question goes to `google/flan-t5-base`, and the model writes a reply.
-4. The reply shows up word by word.
+When you ask a question, the app searches `medical_qa.csv`, a file of 66 diabetes questions and answers I wrote from the NHS pages. It picks the answer that shares the most rare words with your question and keeps the four sentences that fit best.
 
-The site has two tabs. **architecture** explains how it's built, and **playground** is where you ask stuff.
+That text and your question go to `google/flan-t5-base`, which writes a short answer. The answer shows up word by word as the model writes it.
+
+The site has two pages. Architecture explains how it is built, and Playground is where you ask questions.
 
 ## Run it
 
@@ -22,15 +25,15 @@ pip install -r requirements.txt
 python app.py
 ```
 
-Then open http://localhost:7860. The first time, it downloads the model (about 1 GB).
+Then open http://localhost:7860. The first run downloads the model, which is about 1 GB.
 
-To use a different port:
+To use another port, set `PORT`:
 
 ```sh
 PORT=8080 python app.py
 ```
 
-Or with Docker:
+With Docker:
 
 ```sh
 docker build -t diabetes-slm .
@@ -39,13 +42,7 @@ docker run -p 7860:7860 diabetes-slm
 
 ## Files
 
-- `app.py`: the Flask server
-- `model.py`: finds the matching answer and runs the model
-- `templates/index.html`: the whole website
-- `medical_qa.csv`: my questions and answers
-
-## Not great yet
-
-- It only matches words, so "sugar" won't find "glucose".
-- It only uses one answer from the CSV per question.
-- Sometimes the answers are weird or too short.
+- `app.py` is the Flask server.
+- `model.py` finds the matching answer and runs the model.
+- `templates/index.html` is the whole website.
+- `medical_qa.csv` holds the questions and answers.
